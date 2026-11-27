@@ -9,6 +9,7 @@
 脚本会跳过并提示，不会动链接指向的原目录。
 """
 import argparse
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -21,14 +22,18 @@ PLATFORMS = {
     "claude": (".claude", ".claude/skills"),
     "codex": (".codex", ".codex/skills"),
     "antigravity": (".gemini/config", ".gemini/config/skills"),
+    "zcode": (".zcode", ".zcode/skills"),
 }
 
 
 def is_link(path: Path) -> bool:
     if path.is_symlink():
         return True
-    is_junction = getattr(path, "is_junction", None)  # Python 3.12+
-    return bool(is_junction and is_junction())
+    try:  # Windows Junction：旧版 Python 没有 Path.is_junction，直接看重解析点属性
+        attrs = getattr(os.lstat(path), "st_file_attributes", 0)
+    except OSError:
+        return False
+    return bool(attrs & 0x400)  # FILE_ATTRIBUTE_REPARSE_POINT
 
 
 def install(home: Path, name: str) -> str:
@@ -64,7 +69,7 @@ def main() -> int:
     for line in results:
         print(line)
     if not any(line.startswith("已安装") for line in results):
-        print("没有安装到任何客户端。确认已装 Claude Code / Codex / Antigravity 并至少运行过一次，"
+        print("没有安装到任何客户端。确认已装 Claude Code / Codex / Antigravity / ZCode 并至少运行过一次，"
               "或把 project-init/ 文件夹手动复制到客户端的 skills 目录。")
         return 1
     print("完成。新开一个会话，在项目目录里说「用 project-init 初始化这个项目」即可。")

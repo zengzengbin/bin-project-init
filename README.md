@@ -1,73 +1,78 @@
 # bin-project-init
 
-让 AI 跨会话不失忆。一句话给项目立好规矩：今天做到哪、下一步做什么，都写在项目里；明天新开会话，AI 读完就从上次停下的地方接着干。
+**English** | [简体中文](README.zh-CN.md)
 
-适用于 Claude Code、Codex、Google Antigravity 等会读取 `AGENTS.md` 的 AI 编程助手，代码项目和文档项目（方案、报告、标书）都能用。
+Give your AI coding agent memory across sessions. One command sets the project's ground rules: what is done and what comes next live in the project itself, so tomorrow's new session reads them and picks up exactly where you left off.
 
-## 它解决什么问题
+Works with Claude Code, Codex, Google Antigravity, ZCode, and other agents that read `AGENTS.md`. Suits both code projects and document projects (proposals, reports, bids).
 
-| 没有 project-init | 用了 project-init |
+> The skill's instructions and the documents it generates are written in Chinese.
+
+## What it fixes
+
+| Without project-init | With project-init |
 |---|---|
-| 新会话开头要把背景、进度重新讲一遍 | AI 先读 `AGENTS.md` 和 `docs/handoff.md`，自己知道做到哪了 |
-| 进度散落在聊天记录里，换个会话就没了 | 进度写在项目里，跟代码一起进 Git |
-| AI 顺手 `git add .`，把不相干的改动也提交了 | 按明确路径暂存，只提交本任务的改动 |
-| 交接文档越写越长，旧状态和新状态混在一起 | handoff 只有三节，就地更新，历史交给 Git |
+| Every new session starts with re-explaining the background and progress | The agent reads `AGENTS.md` and `docs/handoff.md` first and knows where things stand |
+| Progress lives in chat history and is gone when the session ends | Progress lives in the project and is committed to Git with the code |
+| The agent runs `git add .` and commits unrelated changes | Files are staged by explicit path; only this task's changes are committed |
+| The handoff note keeps growing, mixing old and new status | The handoff has exactly three sections, updated in place; history goes to Git |
 
-## 初始化后项目里多了什么
+## What initialization adds
 
 ```
-你的项目/
-├─ AGENTS.md            顶层约定与文档索引：会话开始怎么接续、阶段结束怎么收尾、Git 规则
-├─ .gitignore           补齐密钥、依赖、临时文件等忽略项（已有则只追加缺项）
+your-project/
+├─ AGENTS.md            Top-level rules and doc index: how to resume a session, how to close a stage, Git rules
+├─ .gitignore           Adds missing entries for secrets, dependencies, temp files (appends only)
 └─ docs/
-   ├─ requirements.md   目标、范围、阶段计划，每阶段带验收标准；需求分「已确认 / 假设 / 待确认」
-   ├─ tech-spec.md      技术方案（文档项目为 outline.md）
-   └─ handoff.md        当前状态，严格三节：已完成 / 正在做 / 待验证
+   ├─ requirements.md   Goals, scope, stage plan with acceptance criteria; needs split into confirmed / assumed / open
+   ├─ tech-spec.md      Technical design (outline.md for document projects)
+   └─ handoff.md        Current status in three sections: Done / In progress / To verify
 ```
 
-之后每完成一个小阶段，AI 会先做校验，再就地更新 handoff，最后提交一次 `阶段N: 做了什么`。下次新开会话，它先读 `AGENTS.md` 和 handoff，再用 `git status` 和 `git log` 核对实际状态，然后从「正在做」的下一步继续。
+After each small stage, the agent verifies the work, updates the handoff in place, and makes one commit, `阶段N: <what was done>` ("Stage N"). In the next session it reads `AGENTS.md` and the handoff, checks the real state with `git status` and `git log`, and continues from the next step under "In progress".
 
-已有项目也能用。项目里已经有文档时，它会沿用并整理现有内容，不推倒重来，也不删除你的文件。
+Existing projects work too: it keeps and reorganizes the documents you already have instead of starting over, and never deletes your files.
 
-## 安装
+## Install
 
-需要 Python 3 和 Git。
+Requires Python 3 and Git.
 
 ```bash
 git clone https://github.com/zengzengbin/bin-project-init
-# 中国地址：git clone https://atomgit.com/zengzengbin/bin-project-init
+# Mirror in China: git clone https://atomgit.com/zengzengbin/bin-project-init
 cd bin-project-init
 python install.py
 ```
 
-脚本会检测本机装了哪些客户端，把 `project-init/` 复制到对应的全局 skills 目录：
+The script detects which clients are installed and copies `project-init/` into each one's global skills directory:
 
-| 客户端 | 安装位置 |
+| Client | Install location |
 |---|---|
 | Claude Code | `~/.claude/skills/project-init/` |
 | Codex | `~/.codex/skills/project-init/` |
 | Google Antigravity | `~/.gemini/config/skills/project-init/` |
+| ZCode | `~/.zcode/skills/project-init/` |
 
-只装某一个客户端：`python install.py --platform claude`（可选 `claude`、`codex`、`antigravity`，可重复）。重复运行会更新到最新版本。
+To install for one client only: `python install.py --platform claude` (choices: `claude`, `codex`, `antigravity`, `zcode`; repeatable). Re-running updates to the latest version. If a target is a directory link (symlink or junction) shared with another location, the script skips it and leaves the linked folder untouched.
 
-也可以不用脚本，直接把仓库里的 `project-init/` 文件夹复制到上面的目录。
+You can also copy the `project-init/` folder into the directories above by hand.
 
-## 使用
+## Usage
 
-在项目目录里新开一个会话，明确点名本技能：
+Open a new session in your project directory and invoke the skill by name:
 
-- Claude Code：`/project-init`，或者说「用 project-init 初始化这个项目」
-- Codex：`$project-init`
-- 其他客户端：「用 project-init 初始化这个项目」
+- Claude Code: `/project-init`, or say "use project-init to initialize this project"
+- Codex: `$project-init`
+- Other clients: "use project-init to initialize this project"
 
-本技能只在你点名时运行，不会因为你提到「初始化」就自动触发。初始化只需要做一次，之后的接续和收尾都由生成的 `AGENTS.md` 驱动。
+The skill only runs when you name it; mentioning "initialize" alone will not trigger it. Initialization is a one-time step; afterwards the generated `AGENTS.md` drives resuming and closing each stage.
 
-## 注意
+## Notes
 
-- 本技能只建 `AGENTS.md`，不建 `CLAUDE.md`。如果你用的 Claude Code 版本不读 `AGENTS.md`，在项目根目录建一个 `CLAUDE.md`，内容写一行 `@AGENTS.md` 即可。
-- 生成的规则要求 AI 未经你明确同意不 push、不改写 Git 历史。
-- 校验 handoff 结构：`python project-init/scripts/check_handoff.py docs/handoff.md`。
+- The skill creates `AGENTS.md` only, not `CLAUDE.md`. If your Claude Code version does not read `AGENTS.md`, add a `CLAUDE.md` at the project root containing the single line `@AGENTS.md`.
+- The generated rules forbid the agent from pushing or rewriting Git history without your explicit approval.
+- Check the handoff structure: `python project-init/scripts/check_handoff.py docs/handoff.md`.
 
-## 许可
+## License
 
 [MIT](LICENSE)
