@@ -35,6 +35,7 @@
 
 ```bash
 git clone https://github.com/zengzengbin/bin-project-init
+# 国内地址：git clone https://atomgit.com/zengzengbin/bin-project-init
 cd bin-project-init
 python install.py
 ```
