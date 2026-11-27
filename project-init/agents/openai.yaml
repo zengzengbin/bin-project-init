@@ -1,0 +1,7 @@
+interface:
+  display_name: "Project Init"
+  short_description: "项目区一次性初始化：AGENTS.md、docs/、Git 与小步推进约定"
+  default_prompt: "Use $project-init to initialize this project workspace with AGENTS.md, docs/, and Git conventions."
+
+policy:
+  allow_implicit_invocation: false
