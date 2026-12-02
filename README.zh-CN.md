@@ -19,17 +19,19 @@
 
 ```
 你的项目/
-├─ AGENTS.md            顶层约定与文档索引：会话开始怎么接续、阶段结束怎么收尾、Git 规则
-├─ .gitignore           补齐密钥、依赖、临时文件等忽略项（已有则只追加缺项）
+├─ AGENTS.md               顶层约定与文档索引：会话开始怎么接续、阶段结束怎么收尾、Git 规则
+├─ .gitignore              补齐密钥、依赖、临时文件等忽略项（已有则只追加缺项）
+├─ scripts/
+│  └─ check_handoff.py     handoff 提交前门禁（三节结构、条数字数上限与证据校验）
 └─ docs/
-   ├─ requirements.md   目标、范围、阶段计划，每阶段带验收标准；需求分「已确认 / 假设 / 待确认」
-   ├─ tech-spec.md      技术方案（文档项目为 outline.md）
-   └─ handoff.md        当前状态，严格三节：已完成 / 正在做 / 待验证
+   ├─ requirements.md      目标、范围、阶段计划，每阶段带验收标准；需求分「已确认 / 假设 / 待确认」
+   ├─ tech-spec.md         技术方案（文档项目为 outline.md）
+   └─ handoff.md           当前状态，严格三节：已完成 / 正在做 / 待验证
 ```
 
-之后每完成一个小阶段，AI 会先做校验，再就地更新 handoff，最后提交一次 `阶段N: 做了什么`。下次新开会话，它先读 `AGENTS.md` 和 handoff，再用 `git status` 和 `git log` 核对实际状态，然后从「正在做」的下一步继续。
+之后每完成一个小阶段，AI 会先做校验，就地更新 handoff（先删过时条目再写新条目），运行 `python scripts/check_handoff.py docs/handoff.md` 通过后再提交一次 `阶段N: 做了什么`。下次新开会话，它先读 `AGENTS.md` 和 handoff，再用 `git status` 和 `git log` 核对实际状态，然后从「正在做」的下一步继续。
 
-已有项目也能用。项目里已经有文档时，它会沿用并整理现有内容，不推倒重来，也不删除你的文件。
+已有项目也能用。整理现有文档前，它会先排查疑似密码或密钥、经你同意后将未提交内容单独存档进 Git，再把有效内容迁入新结构，不推倒重来，也不删除你的文件。
 
 ## 安装
 
@@ -59,7 +61,7 @@ python install.py
 
 在项目目录里新开一个会话，明确点名本技能：
 
-- Claude Code：`/project-init`，或者说「用 project-init 初始化这个项目」
+- Claude Code / Antigravity：`/project-init`，或者说「用 project-init 初始化这个项目」
 - Codex：`$project-init`
 - 其他客户端：「用 project-init 初始化这个项目」
 
@@ -69,7 +71,7 @@ python install.py
 
 - 本技能只建 `AGENTS.md`，不建 `CLAUDE.md`。如果你用的 Claude Code 版本不读 `AGENTS.md`，在项目根目录建一个 `CLAUDE.md`，内容写一行 `@AGENTS.md` 即可。
 - 生成的规则要求 AI 未经你明确同意不 push、不改写 Git 历史。
-- 校验 handoff 结构：`python project-init/scripts/check_handoff.py docs/handoff.md`。
+- 校验 handoff 门禁（初始化时已复制到项目内）：`python scripts/check_handoff.py docs/handoff.md`（校验固定三节、全文 ≤60 行、「已完成」≤5 条且带「证据：」、单条 ≤150 字、禁日期流水头）。
 
 ## 许可
 

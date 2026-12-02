@@ -21,17 +21,19 @@ Works with Claude Code, Codex, Google Antigravity, ZCode, and other agents that 
 
 ```
 your-project/
-├─ AGENTS.md            Top-level rules and doc index: how to resume a session, how to close a stage, Git rules
-├─ .gitignore           Adds missing entries for secrets, dependencies, temp files (appends only)
+├─ AGENTS.md               Top-level rules and doc index: how to resume a session, how to close a stage, Git rules
+├─ .gitignore              Adds missing entries for secrets, dependencies, temp files (appends only)
+├─ scripts/
+│  └─ check_handoff.py     Pre-commit gate for handoff structure, item limits, and evidence
 └─ docs/
-   ├─ requirements.md   Goals, scope, stage plan with acceptance criteria; needs split into confirmed / assumed / open
-   ├─ tech-spec.md      Technical design (outline.md for document projects)
-   └─ handoff.md        Current status in three sections: Done / In progress / To verify
+   ├─ requirements.md      Goals, scope, stage plan with acceptance criteria; needs split into confirmed / assumed / open
+   ├─ tech-spec.md         Technical design (outline.md for document projects)
+   └─ handoff.md           Current status in three sections: Done / In progress / To verify
 ```
 
-After each small stage, the agent verifies the work, updates the handoff in place, and makes one commit, `阶段N: <what was done>` ("Stage N"). In the next session it reads `AGENTS.md` and the handoff, checks the real state with `git status` and `git log`, and continues from the next step under "In progress".
+After each small stage, the agent verifies the work, updates the handoff in place (removing outdated entries before adding new ones), runs `python scripts/check_handoff.py docs/handoff.md`, and makes one commit, `阶段N: <what was done>` ("Stage N"). In the next session it reads `AGENTS.md` and the handoff, checks the real state with `git status` and `git log`, and continues from the next step under "In progress".
 
-Existing projects work too: it keeps and reorganizes the documents you already have instead of starting over, and never deletes your files.
+Existing projects work too: before trimming or reorganizing existing documents, it scans them for accidental passwords or API keys, archives uncommitted changes in Git with your approval, and migrates useful content into the new structure without starting over or deleting your files.
 
 ## Install
 
@@ -61,7 +63,7 @@ You can also copy the `project-init/` folder into the directories above by hand.
 
 Open a new session in your project directory and invoke the skill by name:
 
-- Claude Code: `/project-init`, or say "use project-init to initialize this project"
+- Claude Code / Antigravity: `/project-init`, or say "use project-init to initialize this project"
 - Codex: `$project-init`
 - Other clients: "use project-init to initialize this project"
 
@@ -71,7 +73,7 @@ The skill only runs when you name it; mentioning "initialize" alone will not tri
 
 - The skill creates `AGENTS.md` only, not `CLAUDE.md`. If your Claude Code version does not read `AGENTS.md`, add a `CLAUDE.md` at the project root containing the single line `@AGENTS.md`.
 - The generated rules forbid the agent from pushing or rewriting Git history without your explicit approval.
-- Check the handoff structure: `python project-init/scripts/check_handoff.py docs/handoff.md`.
+- Check the handoff gate (copied into your project): `python scripts/check_handoff.py docs/handoff.md` (enforces 3 fixed sections, ≤60 lines, ≤5 single-line Done items with evidence, ≤150 chars per item, and no dated log entries).
 
 ## License
 
